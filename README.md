@@ -9,15 +9,15 @@ Built for CS170 (Introduction to Artificial Intelligence) at UC Riverside, Sprin
 | Dataset | Default rate | All features | Forward Selection | Backward Elimination |
 |---|---|---|---|---|
 | Small (100 × 10) | 0.80 | 0.66 | **0.95** with features {5, 3} | 0.80 with 7 features {1, 3, 4, 5, 6, 7, 9} |
-| Large (1000 × 40) | 0.836 | 0.721 | **0.98** with features {16, 30} | *still running; result to be added* |
+| Large (1000 × 40) | 0.836 | 0.721 | **0.98** with features {16, 30} | 0.763 with 37 features (all except 6, 11, 39) |
 
 *Default rate* is the accuracy of always guessing the most common class. All numbers come from running this repository's code on the included datasets.
 
 **Takeaways**
 
 - **Most features are noise.** Using all 40 features scores *below* the default rate (0.72 vs. 0.84). Two well-chosen features score 0.98.
-- **Forward Selection won on both datasets.** It found a tiny subset with much higher accuracy, and on the large dataset it finished in about 2 minutes.
-- **Backward Elimination got stuck.** On the small dataset it stopped at 7 features and 0.80 accuracy. Removing noisy features one at a time never reached the strong {3, 5} pair that Forward Selection found by building up from nothing. This is the classic weakness of a greedy search: each step only looks one move ahead.
+- **Forward Selection won on both datasets.** It found a tiny subset with much higher accuracy, and on the large dataset it finished in about 2 minutes, versus about 14 for Backward Elimination.
+- **Backward Elimination got stuck.** It stopped at 7 of 10 features on the small dataset and 37 of 40 on the large one, never beating the default rate. With dozens of noisy features in play, removing any single one barely changes the distances, so the search quits early and never reaches the strong pairs that Forward Selection found by building up from nothing. This is the classic weakness of a greedy search: each step only looks one move ahead.
 
 ## How It Works
 
