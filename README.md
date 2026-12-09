@@ -1,67 +1,90 @@
-# Nearest Neighbor Classifier
+# Nearest Neighbor Classifier with Feature Selection
 
-Designed and implemented a Nearest-Neighbor Classifier in Python, employing two greedy algorithms to optimize accuracy. Normalized data using min-max normalization, with accuracy evaluated through k-fold cross-validation.
+A nearest-neighbor classifier built from scratch in Python, paired with two greedy feature-selection searches: **Forward Selection** and **Backward Elimination**. Every candidate feature subset is scored with **leave-one-out cross-validation**, and the search keeps the subset that classifies most accurately.
 
+Built for CS170 (Introduction to Artificial Intelligence) at UC Riverside, Spring 2023. Uses only the Python standard library.
+
+## Results
+
+| Dataset | Default rate | All features | Forward Selection | Backward Elimination |
+|---|---|---|---|---|
+| Small (100 × 10) | 0.80 | 0.66 | **0.95** with features {5, 3} | 0.80 with 7 features {1, 3, 4, 5, 6, 7, 9} |
+| Large (1000 × 40) | 0.836 | 0.721 | **0.98** with features {16, 30} | *still running; result to be added* |
+
+*Default rate* is the accuracy of always guessing the most common class. All numbers come from running this repository's code on the included datasets.
+
+**Takeaways**
+
+- **Most features are noise.** Using all 40 features scores *below* the default rate (0.72 vs. 0.84). Two well-chosen features score 0.98.
+- **Forward Selection won on both datasets.** It found a tiny subset with much higher accuracy, and on the large dataset it finished in about 2 minutes.
+- **Backward Elimination got stuck.** On the small dataset it stopped at 7 features and 0.80 accuracy. Removing noisy features one at a time never reached the strong {3, 5} pair that Forward Selection found by building up from nothing. This is the classic weakness of a greedy search: each step only looks one move ahead.
+
+## How It Works
+
+1. **Load and normalize:** each feature is min-max scaled to [0, 1], so features with large ranges don't dominate the distance.
+2. **Classify:** each instance takes the class of its nearest neighbor by Euclidean distance over the chosen features.
+3. **Validate with leave-one-out:** each of the *n* instances is classified using the other *n − 1*, and accuracy is the fraction classified correctly.
+4. **Search for features** with one of two greedy strategies:
+
+### Forward Selection
+Start with **no features**. At each step, try adding each unused feature and keep the one that gives the highest accuracy. Stop when no addition improves accuracy.
+
+- **Pros:** small, interpretable subsets; fast when only a few features matter.
+- **Cons:** greedy, so it can miss combinations that only help together; a very small subset may overfit.
+
+### Backward Elimination
+Start with **all features**. At each step, try removing each feature and drop the one whose removal improves accuracy the most. Stop when no removal improves accuracy.
+
+- **Pros:** keeps more features, so it is less likely to overfit a tiny subset.
+- **Cons:** each evaluation uses nearly every feature, so it is much slower; it can stop at a local optimum, as on the small dataset above.
 
 ## Datasets
 
-
 | Dataset | Instances | Features |
-| ------- | --------- | -------- |
-| Small   | 100       | 10       |
-| Large   | 1000      | 40       |
+|---|---|---|
+| `datasets/Small_dataset.txt` | 100 | 10 |
+| `datasets/Large_dataset.txt` | 1000 | 40 |
 
+Each row is one instance: the first column is the true class (`1` or `2`), and the remaining columns are feature values.
 
-![DataTable](images/dataTable.png)
+![Dataset summary](images/dataTable.png)
 
+![Large dataset scatter plot](images/large_scatter.png)
 
-## Feature Selection
+![Small dataset scatter plot](images/small_scatter.png)
 
-   Feature Selection significantly improves the accuracy of classifiers. When comparing the accuracy results of a classifier using all features to one using a subset we often see an increase in accuracy with the subset.
-   
-   Feature selection narrows down the features used in classification, leading to faster computation when classifying new instances. Forward Selection tends to reduce the number of features more drastically than Backward Elimination, resulting in shorter future runtimes. However, the significant reduction in features with Forward Selection may indicate potential overfitting.
+## Is Feature Selection Worth It?
 
-   The cost of applying feature selection is justified by the accuracy improvement it provides. However, in cases where the accuracy increase is negligible, the expense may not be warranted. Factors such as the desired accuracy, the applicability of the feature subset to future datasets, and the variability of feature values must be considered to avoid overfitting.
+Feature selection improved accuracy dramatically here, and it also makes future classification faster, because fewer features means cheaper distance calculations. The search itself is costly, though. When the accuracy gain is small, it may not justify the cost. Whether it pays off depends on the accuracy you need, whether the chosen subset will carry over to new data, and how much the feature values vary.
 
-   While Forward Selection produces a simpler model with high accuracy, the risk of overfitting is higher. On the other hand, Backward Elimination, though less aggressive in reducing the feature set, minimizes the potential for overfitting, potentially leading to more accurate future classifications.
+Forward Selection tends to produce a simpler model with higher accuracy, but a very small subset can be overfitted to the data it was chosen on. Backward Elimination narrows the features less aggressively, which lowers that risk.
 
-## Forward Selection
-   Forward Feature Search, also known as Forward Selection, is a feature selection technique used in machine learning to improve the performance of a model by selecting the most relevant features. Here's how it works:
+## Running It
 
-### 1. Start with No Features:
-   The process begins with an empty model, meaning no features are initially selected.
+Requires Python 3. Run from the repository root:
 
-### 2. Add Features One by One:
-   At each step, the algorithm adds the feature that improves the model's performance the most. Performance is usually measured by metrics like accuracy, AUC, or another relevant criterion for the specific task.
-   The feature that, when added, provides the greatest improvement to the model's performance is kept.
-   
-### 3. Repeat Until No Improvement:
-   The process continues, adding features one at a time, until adding more features does not significantly improve the model's performance.
-   The stopping criterion can be predefined, such as a maximum number of features or a threshold for improvement.
+```bash
+python src/main.py
+```
 
-### Result:
-   The result is a model that uses only the most important features, leading to better performance and faster computations.
+You will be prompted for a dataset file name (looked up in `datasets/`) and a search method:
 
-### Advantages:
+```
+ filename: Small_dataset.txt
+choose one:   1. Forward Selection   2: Backwards Elmination   3. Test Subset of Features
+-> 1
+```
 
-   - Simplicity: It’s easy to understand and implement.
-   - Efficiency: It builds the model iteratively, avoiding the complexity of evaluating all possible feature combinations.
+Option 3 scores a feature subset you type in, e.g. `5 3`.
 
-### Disadvantages:
+## Project Structure
 
-   - Potential for Overfitting: By adding features one at a time, there’s a risk of overfitting especially if too many features are added.
-
-   - Greedy Algorithm: Since it’s a greedy algorithm, it may miss the best combination of features because it only considers adding one feature at a time rather than evaluating all possible combinations.
-
-## Scatter Plots
-
-
-![largeDataset Scatterplot](images/large_scatter.png)
-
-![smallDataset Scatterplot](images/small_scatter.png)
-
-[^3]: The first column in each dataset are the true classifications of an instance. So there are number of features + 1 cols for each dataset.
-
-
-
-
+```
+src/
+├── main.py           # Interactive entry point
+├── Data.py           # Loading, min-max normalization, default rate
+├── Node.py           # One instance: its class, features, and sorted neighbors
+├── NN_Classifier.py  # Euclidean distance and pairwise distance computation
+├── Validator.py      # Leave-one-out cross-validation
+└── Search.py         # Forward Selection and Backward Elimination
+```
