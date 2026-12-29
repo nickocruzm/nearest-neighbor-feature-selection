@@ -71,11 +71,13 @@ You will be prompted for a dataset file name (looked up in `datasets/`) and a se
 
 ```
  filename: Small_dataset.txt
-choose one:   1. Forward Selection   2: Backwards Elmination   3. Test Subset of Features
+choose one:   1. Forward Selection   2: Backwards Elmination   3. Test Subset of Features   4. Visualize Feature Pair
 -> 1
 ```
 
 Option 3 scores a feature subset you type in, e.g. `5 3`.
+
+Option 4 prompts for an X and Y feature (e.g. `5` and `3`), plots every instance in a 2D scatter plot colored by class, and saves the result as an SVG file under `plots/`. It renders the plot with the Python standard library, so no extra packages are needed.
 
 ## Project Structure
 
@@ -86,5 +88,6 @@ src/
 ├── Node.py           # One instance: its class, features, and sorted neighbors
 ├── NN_Classifier.py  # Euclidean distance and pairwise distance computation
 ├── Validator.py      # Leave-one-out cross-validation
-└── Search.py         # Forward Selection and Backward Elimination
+├── Search.py         # Forward Selection and Backward Elimination
+└── Visualizer.py     # 2D scatter plot export (SVG, standard library only)
 ```
