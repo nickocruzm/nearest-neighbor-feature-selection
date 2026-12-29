@@ -9,3 +9,4 @@ scratch.py
 
 .DS_Store
 *.log
+plots/

@@ -3,8 +3,10 @@ from Data import *
 from NN_Classifier import *
 from Validator import *
 from Search import *
+from Visualizer import visualize_nodes
 
 import logging
+import os
 logging.basicConfig(filename='data.log', filemode='w', level=logging.INFO)
 
 
@@ -24,7 +26,7 @@ if __name__ == '__main__':
     
 
     
-    print("choose one: \t 1. Forward Selection \t 2: Backwards Elmination \t 3. Test Subset of Features ")
+    print("choose one: \t 1. Forward Selection \t 2: Backwards Elmination \t 3. Test Subset of Features \t 4. Visualize Feature Pair ")
     choice = int(input("-> "))
     
     if(choice == 1): 
@@ -51,6 +53,20 @@ if __name__ == '__main__':
         # compute accuracy of the given subset of features
         accuracy = Determine_Accuracy(Nodes)
         print(f'\t accuracy of Nearest Neighbor Classifier, using features {feature_subset} features: {accuracy}')
+
+    if(choice == 4):
+        number_of_features = len(Nodes[0].features)
+        print(f'Features: 1 to {number_of_features}')
+        try:
+            x_feature = int(input("X feature: "))
+            y_feature = int(input("Y feature: "))
+            dataset_name = os.path.basename(filePath)
+            output_path = os.path.join("plots", f'{os.path.splitext(dataset_name)[0]}_f{x_feature}_f{y_feature}.svg')
+            saved_path = visualize_nodes(normalized_data, x_feature, y_feature, output_path, title=f'{dataset_name} ({len(Nodes)} instances)')
+        except ValueError as error:
+            print(f'Could not create plot: {error}')
+        else:
+            print(f'Saved 2D scatter plot to {saved_path}')
 
     
 
